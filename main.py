@@ -40,6 +40,13 @@ def main() -> int:
     with open(path, "wb") as f:
         f.write(data)
     os.chmod(path, 0o644)
+    # Self-check: read the entry back and confirm it is the plan we meant
+    # to write, within the 900-character limit; fail loudly otherwise.
+    with open(path, "rb") as f:
+        written = f.read().decode("utf-8")
+    if written != PLAN or not 1 <= len(written) <= 900:
+        print("error: entry failed self-check", file=sys.stderr)
+        return 1
     print("wrote %d bytes, %d characters to %s" % (len(data), len(PLAN), path))
     return 0
 
